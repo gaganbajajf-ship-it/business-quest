@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Business Tower</title>
+<meta name="description" content="25 quick questions on revenue, growth and payment recovery. Every answer adds a floor to your tower.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<script>
+/* ===================== EDIT THIS PART ===================== */
+const CONFIG = {
+  brand: "Business Tower",   // your company name
+  whatsapp: "",              // country code + number, digits only
+  email: ""                  // your email address
+};
+/* Each question: level, module, question, 4 options [text, points 0-3], and
+   the comment for a low answer (0-1 points), the comment for a top answer (3 points).
+   Comments are shown and read aloud in the final report. */
+const LEVELS = [
+  { id:"revenue",  name:"Revenue",  intro:"What comes in" },
+  { id:"growth",   name:"Growth",   intro:"What makes it bigger" },
+  { id:"recovery", name:"Recovery", intro:"What you actually collect" }
+];
+const MODULES = {
+  profit:   { name:"Profit and Pricing",    about:"Which sales really earn you money, and what to charge." },
+  sales:    { name:"Sales Machine",         about:"Targets, enquiries, follow-ups and closing." },
+  customer: { name:"Customer Engine",       about:"Where buyers come from, and why they return." },
+  systems:  { name:"Runs Without You",      about:"Plans and habits that don't depend on the owner." },
+  collect:  { name:"Payment Collection",    about:"Terms, reminders and getting paid on time." },
+  cash:     { name:"Cash Safety",           about:"Reserves, old dues and risky customers." }
+};
+const QUESTIONS = [
+ ["revenue","sales","Do you know last month's total sales right now?",[["Roughly",2],["Yes, the exact number",3],["No idea",0],["I'd have to ask someone",1]],"You can't see last month's sales at a glance.",
+  "You know your sales figure without asking anyone."],
+ ["revenue","sales","How are sales compared with this time last year?",[["Down, or I'm not sure",0],["Up a little",2],["About the same",1],["Up a lot",3]],"Sales aren't clearly ahead of last year.",
+  "Your sales are well ahead of last year."],
+ ["revenue","cash","How much of your sales come from your top 3 customers?",[["More than half",1],["Less than a quarter",3],["Never checked",0],["A quarter to a half",2]],"Losing one big customer could hurt, or you haven't checked.",
+  "You don't depend on a few big customers."],
+ ["revenue","sales","How do you use sales targets?",[["We have a yearly number",1],["Monthly target, checked every week",3],["No targets",0],["Monthly target, checked at month end",2]],"Targets aren't checked early enough to fix a slow month.",
+  "You check targets weekly, so a slow month gets caught early."],
+ ["revenue","profit","Do you know which product or service earns the most profit?",[["I know what sells most, not what earns most",1],["Yes, with numbers",3],["No",0],["I have a good guess",2]],"You may be pushing products that sell well but earn little.",
+  "You know which products really earn you profit."],
+ ["revenue","profit","When did you last review your prices?",[["Can't remember",0],["In the last 6 months",3],["1 to 2 years ago",1],["6 to 12 months ago",2]],"Your costs may have moved while your prices stood still.",
+  "Your prices are up to date."],
+ ["revenue","sales","If 10 people enquire, how many buy?",[["1 or 2",1],["5 or more",3],["I don't track it",0],["3 or 4",2]],"Most enquiries leave without buying, or nobody is counting.",
+  "You turn at least half of your enquiries into sales."],
+ ["revenue","profit","How often do you give a discount to close a sale?",[["Almost every time",0],["Rarely, and by a fixed rule",3],["Often, when they push",1],["Sometimes",2]],"Discounts are eating into profit.",
+  "You protect your profit by keeping discounts under control."],
+ ["revenue","cash","If sales stopped today, how long could you pay the bills?",[["1 to 2 months",1],["More than 6 months",3],["Less than a month, or don't know",0],["3 to 6 months",2]],"A slow quarter would put you under pressure.",
+  "You have more than six months of safety money."],
+
+ ["growth","customer","Where do most new customers come from?",[["Mostly word of mouth",1],["Several channels we measure",3],["I don't know",0],["One or two reliable channels",2]],"New customers arrive by luck more than by plan.",
+  "You know which channels bring in new customers."],
+ ["growth","sales","How fast do you reply to a new enquiry?",[["The next day",1],["Within an hour",3],["Whenever we get time",0],["The same day",2]],"Slow replies give a competitor time to answer first.",
+  "You reply to enquiries within the hour."],
+ ["growth","sales","Someone enquires but doesn't buy. What happens next?",[["We follow up once",1],["We follow up on a set schedule",3],["Nothing",0],["We follow up a few times if we remember",2]],"Interested buyers are being forgotten.",
+  "Every enquiry gets proper follow-up."],
+ ["growth","customer","How many customers come back and buy again?",[["A few",1],["Most of them",3],["I don't track it",0],["About half",2]],"You keep paying to find new buyers instead of keeping old ones.",
+  "Most of your customers come back."],
+ ["growth","systems","You take two weeks off. What happens to the business?",[["It slows down a lot",1],["It runs normally",3],["It stops",0],["It runs, with many calls to me",2]],"The business can't grow past your own hours.",
+  "The business runs without you in the room."],
+ ["growth","customer","Do you know what it costs to win one new customer?",[["Never thought about it",0],["Yes, for each channel",3],["I know total marketing spend only",1],["Roughly",2]],"You can't tell which marketing money is working.",
+  "You know what each new customer costs."],
+ ["growth","systems","Do you have a growth plan for the next 12 months?",[["It's in my head",1],["Written, and reviewed often",3],["No plan",0],["Written, but rarely opened",2]],"Your team can't follow a plan they can't see.",
+  "You have a written growth plan and you use it."],
+ ["growth","customer","Do you ask happy customers for reviews or referrals?",[["Only when it comes up",1],["Always, it's part of the process",3],["Never",0],["Often",2]],"Happy customers would help, but nobody asks them.",
+  "You ask happy customers for reviews and referrals every time."],
+
+ ["recovery","collect","How do most customers pay you?",[["Usually late",1],["Upfront or on delivery",3],["Only after we chase them",0],["On credit, and mostly on time",2]],"Your customers are using your money for free.",
+  "Customers pay you upfront or on delivery."],
+ ["recovery","collect","Do you know how much customers owe you today?",[["I'd need a day to work it out",1],["Yes, exactly (or nobody owes me)",3],["No",0],["Roughly",2]],"Money is owed to you and the total isn't clear.",
+  "You know exactly what customers owe you."],
+ ["recovery","cash","How old is your oldest unpaid bill?",[["1 to 3 months overdue",1],["Nothing is overdue",3],["Over 3 months, or don't know",0],["Less than a month overdue",2]],"The older a bill gets, the harder it is to collect.",
+  "You have no overdue bills."],
+ ["recovery","collect","When do payment reminders go out?",[["When we need the cash",1],["Before the due date (or no credit given)",3],["We don't send them",0],["Soon after the due date",2]],"Reminders start too late.",
+  "Your reminders go out before payment is late."],
+ ["recovery","collect","Who is responsible for collecting payments?",[["Me, when I find time",1],["One named person, or payment is upfront",3],["Nobody in particular",0],["Shared across the team",2]],"Collection belongs to nobody, so it slips.",
+  "Collecting payment has a clear owner, or you're paid upfront."],
+ ["recovery","cash","A customer who hasn't paid wants to order again. You:",[["Usually say yes and hope",1],["Ask for the old payment first",3],["Wouldn't notice they owe us",0],["Take part payment, then supply",2]],"Unpaid customers can keep adding to their dues.",
+  "You settle old dues before supplying again."],
+ ["recovery","collect","Are your payment terms written down?",[["We agree them verbally",1],["Yes, and customers accept them first",3],["We have no terms",0],["Printed on the bill only",2]],"Without agreed terms, late payment is hard to argue with.",
+  "Customers accept your payment terms before you start."],
+ ["recovery","cash","How much unpaid money did you give up on last year?",[["Enough to notice",1],["None",3],["A lot, or never counted",0],["Very little",2]],"You did the work and never got paid for it.",
+  "You collected everything you earned last year."]
+];
+/* Opening comment for each level, by score band */
+const COMMENTS = {
+  revenue: { wow:"Your revenue is in strong shape.", good:"Your revenue base is good, but money is slipping through a few gaps.", low:"Your revenue needs attention first. The sales are there to win, but the controls are missing." },
+  growth:  { wow:"Your growth engine is working well.", good:"You are growing, but some of it still depends on luck or on you.", low:"Your growth has no steady system behind it yet." },
+  recovery:{ wow:"You collect what you earn. Very few loose ends.", good:"You get paid, but not always on time.", low:"You are earning money that isn't reaching your bank on time." }
+};
+/* =================== END OF EDITABLE PART =================== */
+</script>
+<style>
+:root{--bg:#0a1016;--panel:#121b24;--raise:#1c2935;--line:#3a4d5e;--ink:#f3f6f8;--soft:#a9bac8;--gold:#f7b733;--green:#4fd68a;--blue:#6cc4f5;--red:#ff7a5c;--ac:var(--gold);--c:14px}
+body[data-sky="1"]{--ac:var(--green)}
+body[data-sky="2"]{--ac:var(--blue)}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%}
+body{margin:0;font:500 1.0625rem/1.45 Barlow,system-ui,sans-serif;color:var(--ink);min-height:100vh;min-height:100dvh;color-scheme:dark}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,.d{font-family:"Chakra Petch",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance}
+:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+.beams{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.beams i{position:absolute;bottom:8%;left:72%;width:150px;height:120vh;margin-left:-75px;background:linear-gradient(0deg,var(--ac),transparent 75%);opacity:.13;clip-path:polygon(48% 100%,52% 100%,100% 0,0 0);transform-origin:50% 100%;animation:sweep 13s ease-in-out infinite alternate}
+.beams i+i{left:14%;animation-duration:17s;animation-direction:alternate-reverse}
+@keyframes sweep{from{transform:rotate(-26deg)}to{transform:rotate(22deg)}}
+/* cut-corner frames */
+.cut{position:relative;isolation:isolate;border:0;background:var(--line);clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.cut::before{content:"";position:absolute;inset:2px;z-index:-1;background:var(--fill,var(--panel));clip-path:inherit}
+.game{max-width:1160px;margin:0 auto;padding:18px 20px;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;gap:18px 36px}
+.hud{grid-column:1/-1;display:grid;gap:10px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar strong{font-size:1.35rem;margin-right:auto;overflow-wrap:anywhere}
+#xp{font-size:1.25rem;color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:8px}
+.ghost{--c:9px;--fill:var(--raise);min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ghost:hover{--fill:#2a3b4a}
+.prog{display:grid;grid-template-columns:9fr 8fr 8fr;gap:8px}
+.prog>div{font-weight:600;color:var(--soft);font-size:.95rem;display:grid;gap:4px}
+.prog .now{color:var(--ink)}
+.cells{display:flex;gap:3px;margin:0 3px;transform:skewX(-24deg)}
+.cells i{flex:1;height:11px;background:#22313e}
+.cells i.f{background:var(--k)}
+main{align-self:center;min-width:0;padding-bottom:20px}
+.panel{--c:26px;padding:clamp(22px,4vw,40px)}
+.panel.cut{background:linear-gradient(120deg,var(--ac),var(--line) 38%)}
+h1{font-size:clamp(2.4rem,6.6vw,4.3rem);line-height:1}
+.lead{font-size:1.15rem;color:var(--soft);margin:16px 0 26px;max-width:34em}
+form{display:grid;gap:16px}
+label{font-weight:600;display:grid;gap:5px}
+input{border:2px solid var(--line);background:#0b1219;padding:10px 14px;min-height:52px;width:100%}
+input:focus{outline:0;border-color:var(--gold)}
+.go{--c:12px;display:inline-flex;align-items:center;justify-content:center;border:0;background:linear-gradient(#ffd36b,#f0a51c);color:#1b1303;min-height:56px;padding:6px 30px;font:700 1.2rem/1.2 "Chakra Petch",Barlow,sans-serif;cursor:pointer;text-decoration:none;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));transition:filter .15s,transform .1s}
+.go:hover{filter:brightness(1.12)}
+.go:active{transform:scale(.97)}
+.go:focus-visible{outline-color:#1b1303}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:600;color:var(--soft);margin-bottom:14px}
+.meta span:first-child{color:var(--ac)}
+#q{font-size:clamp(1.55rem,3.8vw,2.3rem);margin-bottom:24px;outline:0}
+.opts{display:grid;gap:11px}
+.opt{--c:13px;--fill:var(--raise);display:flex;align-items:center;gap:16px;text-align:left;padding:10px 18px 10px 12px;min-height:62px;font-size:1.1rem;font-weight:600;cursor:pointer;width:100%;transition:transform .12s;animation:slide .32s backwards}
+.opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}
+@keyframes slide{from{transform:translateX(26px);opacity:0}}
+.opt b{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#0b1219;color:var(--ac);font:700 1.15rem "Chakra Petch",sans-serif;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+@media(hover:hover){.opt:hover{background:var(--ac);transform:translateX(6px)}}
+.opt.sel{background:var(--ac);--fill:var(--ac);color:#0b1219}
+.nav{margin-top:18px;min-height:44px}
+.site{align-self:end;position:sticky;bottom:0}
+.site svg{display:block;width:100%;height:min(660px,calc(100vh - 130px));overflow:visible}
+.new{animation:drop .5s cubic-bezier(.4,1.35,.6,1)}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}}
+.plus{font:700 22px "Chakra Petch",sans-serif;fill:var(--ac);opacity:0;animation:plus 1s .1s}
+@keyframes plus{0%{opacity:0;transform:translateY(14px)}25%,60%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.blink{animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.ring{display:block;width:var(--s,96px);height:auto}
+.ring text{font:700 25px "Chakra Petch",sans-serif;fill:var(--ink)}
+.verdict{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.verdict .ring{--s:138px}
+.verdict h2{font-size:clamp(1.7rem,4vw,2.5rem);flex:1 1 200px;outline:0;margin:0!important}
+.res>h3{font-size:1.6rem;margin-bottom:8px}
+.ask{margin:26px 0 12px;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tab{--fill:var(--raise);padding:16px 4px 14px;cursor:pointer;font-weight:700;display:grid;gap:8px;justify-items:center;font-size:1.05rem}
+.tab .ring{--s:clamp(72px,20vw,96px)}
+.tab:hover{--fill:#2a3b4a}
+.tab[aria-pressed=true]{background:var(--gold);--fill:#2b2817}
+.report{--fill:var(--raise);--c:18px;padding:24px;margin:10px 0 38px}
+.report.wow{background:var(--gold)}.report.good{background:var(--green)}.report.low{background:var(--red)}
+.report h3{font-size:1.35rem;margin-bottom:6px}
+.report h4{margin:18px 0 4px;font-size:1.1rem}
+.report ul{margin:0;padding-left:20px}
+.report li{padding:3px 0}
+.report .ghost{--fill:#0b1219;margin-top:18px;min-width:110px}
+.say{color:var(--gold)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;margin:16px 0 28px}
+.mod{--fill:#0e161e;--c:16px;padding:18px;display:flex;flex-direction:column;gap:5px;color:var(--soft)}
+.mod b{font-size:1.15rem;color:var(--ink)}
+.mod em{font-style:normal;font-weight:700;margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:8px}
+.mod em svg{width:15px;height:17px;fill:currentColor}
+.mod.pick{background:var(--gold);--fill:#2b2817;color:#e9e2cf}
+.mod.pick em{color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.note{color:var(--soft);margin-top:14px}
+dialog{--c:30px;padding:38px 28px;width:min(500px,calc(100vw - 28px));text-align:center;color:var(--ink)}
+dialog.cut{background:var(--ac)}
+dialog.wow{background:var(--gold)}dialog.good{background:var(--green)}dialog.low{background:var(--red)}
+dialog[open]{animation:pop .45s cubic-bezier(.3,1.5,.6,1)}
+dialog::backdrop{background:rgba(4,8,12,.82)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+dialog h2{font-size:2.2rem;outline:0}
+dialog.wow h2{font-size:5.4rem;line-height:1;color:var(--gold)}
+#dn{margin:18px 0;display:grid;justify-items:center}
+#dn .ring{--s:170px}
+#dn .medal{width:120px;height:132px}
+dialog p{margin-bottom:26px;color:var(--soft)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;border:0;padding:0;margin:0;background:none}
+#fx:popover-open{max-width:none;max-height:none}
+@media(max-width:860px){
+ .game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;padding:10px 12px;gap:8px}
+ .bar{gap:7px}.bar strong{font-size:1.1rem}.bar .ghost{padding:0 11px;font-size:.95rem}#xp{font-size:1.05rem;margin-right:2px}
+ .prog>div{font-size:.88rem}.cells{gap:2px}.cells i{height:8px}
+ .site{position:static;grid-row:2}
+ .site svg{height:138px;overflow:hidden}
+ main{align-self:start}.panel{--c:18px;padding:20px 18px}
+ #q{margin-bottom:18px}.opt{min-height:58px}
+ .verdict .ring{--s:112px}.verdict{gap:16px}.verdict h2{flex-basis:140px}
+ .report{padding:20px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-sky="0">
+<canvas id="bg" aria-hidden="true"></canvas><div class="beams" aria-hidden="true"><i></i><i></i></div>
+<div class="game">
+  <header class="hud">
+    <div class="bar"><strong id="brand" class="d"></strong><span id="xp" class="d" hidden></span><button class="ghost cut" id="snd" type="button">Sound on</button><button class="ghost cut" id="again" type="button" hidden>Start over</button></div>
+    <div class="prog" id="prog" hidden></div>
+  </header>
+  <main id="app"></main>
+  <div class="site" id="site" role="img"></div>
+</div>
+<dialog id="dlg" class="cut" aria-labelledby="dt"><h2 id="dt" tabindex="-1"></h2><div id="dn"></div><p id="dp"></p><button class="go" id="dgo" type="button"></button></dialog>
+<canvas id="fx" popover="manual" aria-hidden="true"></canvas>
+<script>
+const $=s=>document.querySelector(s), KEY="business-quest-v1", N=QUESTIONS.length;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const blank=()=>({name:"",biz:"",ans:[],at:-1,done:false,mute:false});
+let S=blank(), busy=false;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pts=i=>QUESTIONS[i][3][S.ans[i]][1];
+const idx=f=>QUESTIONS.map((q,i)=>i).filter(i=>f(QUESTIONS[i]));
+const raw=a=>a.reduce((s,i)=>s+pts(i),0)/(a.length*3)*100;
+const levelScore=id=>raw(idx(q=>q[0]===id));
+const total=()=>raw(QUESTIONS.map((q,i)=>i));
+/* Bands use the unrounded score; the label is floored so it never contradicts the band */
+const show=v=>Math.floor(v+1e-9)+"%";
+const band=v=>v>80+1e-9?{k:"wow",t:"WOW!"}:v>=60-1e-9?{k:"good",t:"Good, but needs improvement"}:{k:"low",t:"Oh sorry, need to work on this"};
+
+/* sound */
+let ac;
+function tone(list){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+function thud(){if(S.mute||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.22;o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(38,t+.2);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(e){}}
+const tune={wow:[523,659,784,1047,1319],good:[523,659,784],low:[392,330]};
+
+/* confetti */
+function confetti(){
+  if(calm())return;
+  const c=$("#fx");if(c.showPopover&&!c.matches(":popover-open"))c.showPopover();
+  const x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const p=Array.from({length:150},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,s:5+Math.random()*8,v:3+Math.random()*4,a:Math.random()*6,c:["#f7b733","#ff7a5c","#4fd68a","#6cc4f5","#fff"][Math.random()*5|0]}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);if(n++>240){if(c.hidePopover&&c.matches(":popover-open"))c.hidePopover();return}p.forEach(q=>{q.y+=q.v;q.a+=.1;x.save();x.translate(q.x+Math.sin(q.a)*12,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()});requestAnimationFrame(f)})();
+}
+
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const small=matchMedia("(max-width:860px)");
+/* 3D tower: three stepped blocks, one per level */
+const SHAPE={revenue:{w:82,l:"#a87722",r:"#6b4a13",t:"#e0a93f"},growth:{w:68,l:"#2f8a5b",r:"#1b5638",t:"#56c98a"},recovery:{w:54,l:"#3579a3",r:"#1f4c6b",t:"#74bfe8"}};
+const H=16,BASE=505,CX=130;
+function tower(isNew){
+  const demo=S.at<0,n=demo?N:S.ans.length,pt=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const poly=(p,f,x="")=>`<polygon points="${pt(p)}" fill="${f}" ${x}/>`;
+  const slab=(y,w,h,c)=>poly([[CX-w,y],[CX,y+w/2],[CX,y+w/2-h],[CX-w,y-h]],c.l)+poly([[CX,y+w/2],[CX+w,y],[CX+w,y-h],[CX,y+w/2-h]],c.r)+poly([[CX-w,y-h],[CX,y+w/2-h],[CX+w,y-h],[CX,y-w/2-h]],c.t);
+  let g=slab(BASE+16,122,14,{l:"#2b3a47",r:"#1d2933",t:"#34475a"})+slab(BASE+2,96,4,{l:"#50677a",r:"#364958",t:"#5f7a90"});
+  for(let i=0;i<n;i++){
+    const c=SHAPE[QUESTIONS[i][0]],w=c.w,y=BASE-2-i*H,shown=!demo&&n===N;
+    const lit=demo?[5,3,5,4,2][(i*7)%5]:shown?[0,2,3,5][pts(i)]:0;
+    let f=slab(y,w,H-2,c);
+    for(let k=0;k<5;k++){
+      const on=demo?((k*3+i)%5)<lit:k<lit,L=on?"#ffe08a":shown||demo?"#0c151d":"#8fb0c4",R=on?"#ffc744":shown||demo?"#081017":"#5f7f93";
+      const u=.09+k*.175,v=u+.115,a=3.5,b=H-5;
+      const lp=(q,h)=>[CX-w+w*q,y+w/2*q-h],rp=(q,h)=>[CX+w*q,y+w/2-w/2*q-h];
+      f+=poly([lp(u,a),lp(v,a),lp(v,b),lp(u,b)],L)+poly([rp(u,a),rp(v,a),rp(v,b),rp(u,b)],R);
+    }
+    g+=`<g class="${isNew&&i===n-1?"new":""}">${f}</g>`;
+  }
+  const top=BASE-2-n*H;
+  if(n===N)g+=`<path d="M${CX-5} ${top}L${CX} ${top-62}L${CX+5} ${top}Z" fill="#d5e2ea"/><circle class="blink" cx="${CX}" cy="${top-64}" r="4" fill="#ff5a3c"/>`;
+  else{ /* crane */
+    const m=top-58;
+    g+=`<g stroke="#f7b733" stroke-width="2.5" fill="none"><path d="M${CX-4} ${top}V${m}M${CX+4} ${top}V${m}M${CX-4} ${top-8}l8-10l-8-10l8-10l-8-10l8-10"/><path d="M${CX-34} ${m}H${CX+88}M${CX-4} ${m-12}H${CX+70}L${CX+88} ${m}M${CX} ${m-22}L${CX-34} ${m}M${CX} ${m-22}L${CX+70} ${m-12}"/><path d="M${CX+58} ${m}V${m+26}" stroke-width="1.5"/></g><rect x="${CX-36}" y="${m}" width="16" height="11" fill="#8796a3"/><rect x="${CX+50}" y="${m+26}" width="16" height="7" fill="#d5e2ea"/><circle class="blink" cx="${CX}" cy="${m-24}" r="3.5" fill="#ff5a3c"/>`;
+  }
+  if(isNew)g+=`<text class="plus" x="${CX+62}" y="${top+4}">+100 XP</text>`;
+  /* phones: the camera follows the top of the tower */
+  const vy=Math.min(top-90,590-190);
+  $("#site").innerHTML=`<svg viewBox="${small.matches?`0 ${vy} 260 190`:"0 0 260 590"}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${g}</svg>`;
+  $("#site").setAttribute("aria-label",demo?"A finished tower at night":"Your tower: "+n+" of "+N+" floors built");
+  hud();
+}
+small.addEventListener("change",()=>tower(false));
+function hud(){
+  const on=S.at>=0,n=S.ans.length;$("#xp").hidden=$("#prog").hidden=!on;if(!on)return;
+  $("#xp").textContent=(n*100).toLocaleString("en-US")+" XP";
+  const p=$("#prog");p.textContent="";const cur=S.done?-1:LEVELS.findIndex(l=>l.id===QUESTIONS[S.at][0]);
+  LEVELS.forEach((l,j)=>{const d=el("div",j===cur?"now":"",l.name),c=el("div","cells");c.style.setProperty("--k",["var(--gold)","var(--green)","var(--blue)"][j]);idx(q=>q[0]===l.id).forEach(i=>c.append(el("i",i<n?"f":"")));d.append(c);p.append(d)});
+}
+/* score dial */
+function ring(v){
+  const C=2*Math.PI*42*.75,col={wow:"#f7b733",good:"#4fd68a",low:"#ff7a5c"}[band(v).k],d=el("div");
+  d.innerHTML=`<svg class="ring" viewBox="0 0 100 88"><g fill="none" stroke-width="9" transform="rotate(135 50 50)"><circle cx="50" cy="50" r="42" stroke="#46596a" stroke-dasharray="${C} 999"/><circle cx="50" cy="50" r="42" stroke="${col}" stroke-dasharray="${C*v/100} 999" ${v<.5?'opacity="0"':""}/></g><text x="50" y="58" text-anchor="middle">${show(v)}</text></svg>`;
+  return d.firstChild;
+}
+function countUp(r,v){
+  if(calm())return;const a=r.querySelectorAll("circle")[1],t=r.querySelector("text"),C=2*Math.PI*42*.75,t0=performance.now();
+  (function f(now){const k=Math.min(1,Math.max(0,(now-t0)/1000)),e=1-Math.pow(1-k,3);a.setAttribute("stroke-dasharray",C*v*e/100+" 999");t.textContent=show(v*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+const medal=(n,c)=>`<svg class="medal" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 2L96 28V82L50 108L4 82V28Z" fill="${c}"/><path d="M50 12L87 33V77L50 98L13 77V33Z" fill="#121b24"/><path d="M50 12L87 33V77L50 55Z" fill="#fff" opacity=".07"/><text x="50" y="71" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="46" fill="${c}">${n}</text></svg>`;
+const LOCK='<svg viewBox="0 0 15 17" aria-hidden="true"><path d="M2 7V5.5a5.5 5.5 0 0 1 11 0V7h2v10H0V7zm2.5 0h6V5.500a3 3 0 0 0-6 0z"/></svg>';
+
+/* night skyline behind the game */
+function skyline(){
+  const c=$("#bg"),d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,x=c.getContext("2d");c.width=w*d;c.height=h*d;x.scale(d,d);
+  let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  const glow={0:"#5a4320",1:"#1d5140",2:"#21506e"}[document.body.dataset.sky],g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,"#070c12");g.addColorStop(.55,"#101c27");g.addColorStop(1,glow);x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){x.fillStyle="rgba(255,255,255,"+(.15+R()*.5)+")";const z=R()<.15?2:1;x.fillRect(R()*w,R()*h*.55,z,z)}
+  [["#152431",.6,.10],["#0f1b26",.44,.22],["#0a131b",.27,.4]].forEach(([f,t,win])=>{
+    let p=-20;while(p<w){const bw=34+R()*62,bh=h*t*(.5+R()*.5),y=h-bh;x.fillStyle=f;x.fillRect(p,y,bw,bh);
+      if(R()<.3)x.fillRect(p+bw/2-1.5,y-26,3,26);if(R()<.3)x.fillRect(p+bw*.2,y-10,bw*.6,10);
+      for(let a=p+7;a<p+bw-8;a+=10)for(let b=y+10;b<h;b+=14)if(R()<win*.55){x.fillStyle=R()<.8?"rgba(255,205,110,"+(win*.9+.08)+")":"rgba(150,205,240,"+(win*.8+.08)+")";x.fillRect(a,b,4,6)}
+      p+=bw+3}
+  });
+}
+let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(skyline,150)});
+
+let sky=null;
+function render(isNew){
+  busy=false;
+  $("#again").hidden=S.at<0;
+  $("#snd").textContent=S.mute?"Sound off":"Sound on";
+  const i=Math.min(Math.max(S.at,0),N-1);
+  document.body.dataset.sky=S.done?2:LEVELS.findIndex(l=>l.id===QUESTIONS[i][0]);
+  if(sky!==document.body.dataset.sky){sky=document.body.dataset.sky;skyline()}
+  tower(isNew);
+  $("#app").textContent="";
+  S.done?result():S.at<0?start():question();
+}
+
+function start(){
+  const p=el("section","panel cut");
+  p.append(el("h1","","Build your business tower"),
+    el("p","lead","25 quick questions on revenue, growth and getting paid. Every answer adds a floor. Finish all 25 and your report opens, with comments you can listen to."));
+  const f=el("form");
+  [["Your name","name","name"],["Business name","biz","organization"]].forEach(([l,k,ac])=>{const a=el("label","",l),n=el("input");n.name=k;n.required=true;n.maxLength=60;n.autocomplete=ac;n.value=S[k];a.append(n);f.append(a)});
+  const b=el("button","go","Start building");f.append(b);
+  f.onsubmit=e=>{e.preventDefault();S.name=f.elements.name.value.trim();S.biz=f.elements.biz.value.trim();if(!S.name||!S.biz)return;S.at=0;save();tone([392,523]);render();focusQ()};
+  p.append(f);$("#app").append(p);
+}
+const focusQ=()=>{const q=$("#q");if(q)q.focus({preventScroll:true});scrollTo(0,0)};
+
+function question(){
+  const i=S.at,q=QUESTIONS[i],L=LEVELS.findIndex(l=>l.id===q[0]);
+  const p=el("section","panel cut"),m=el("div","meta");
+  m.append(el("span","","Level "+(L+1)+": "+LEVELS[L].name),el("span","",(i+1)+" of "+N));
+  const h=el("h2","",q[2]);h.id="q";h.tabIndex=-1;
+  const o=el("div","opts");
+  q[3].forEach((a,k)=>{const b=el("button","opt cut"+(S.ans[i]===k?" sel":""));b.type="button";b.append(el("b","","ABCD"[k]),el("span","",a[0]));b.onclick=()=>pick(k);o.append(b)});
+  const n=el("div","nav");
+  if(i>0){const b=el("button","ghost cut","Back");b.type="button";b.onclick=()=>{if(busy)return;S.at--;save();render();focusQ()};n.append(b)}
+  p.append(m,h,o,n);$("#app").append(p);
+}
+
+function pick(k){
+  if(busy)return;busy=true;
+  const i=S.at,fresh=S.ans[i]===undefined;
+  S.ans[i]=k;save();
+  document.querySelectorAll(".opt").forEach((b,j)=>b.classList.toggle("sel",j===k));
+  tone([330+i*18,440+i*18]);if(fresh)thud();tower(fresh);
+  setTimeout(()=>{
+    const lv=QUESTIONS[i][0],last=i===N-1,endLv=last||QUESTIONS[i+1][0]!==lv;
+    if(endLv)popup(lv,last);else next(false);
+  },560);
+}
+function next(last){if(last)S.done=true;else S.at++;save();render();focusQ()}
+
+function popup(lv,last){
+  const d=$("#dlg"),L=LEVELS.findIndex(l=>l.id===lv);
+  if(last){
+    const v=total(),b=band(v);d.className="cut "+b.k;
+    $("#dt").textContent=b.t;const g=ring(v);$("#dn").replaceChildren(g);countUp(g,v);
+    $("#dp").textContent="Your tower is finished, "+S.name+". That's your overall score for "+S.biz+".";
+    $("#dgo").textContent="Open my report";tone(tune[b.k]);
+  }else{
+    d.className="cut";$("#dt").textContent=LEVELS[L].name+" level complete";$("#dn").innerHTML=medal(L+1,["#f7b733","#4fd68a","#6cc4f5"][L]);
+    $("#dp").textContent="Next is "+LEVELS[L+1].name+": "+LEVELS[L+1].intro.toLowerCase()+". Your scores open after the last question.";
+    $("#dgo").textContent="Start level "+(L+2);tone(tune.good);
+  }
+  $("#dgo").onclick=()=>d.close();
+  d.onclose=()=>next(last);
+  d.showModal();$("#dgo").focus();if(last&&band(total()).k==="wow")confetti();
+}
+
+/* voice: uses the reader built into the client's phone or browser */
+const canSpeak="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+let run=0,keep=[];
+function hush(){run++;keep=[];if(canSpeak)speechSynthesis.cancel();document.querySelectorAll(".say").forEach(x=>x.classList.remove("say"));const b=$("#listen");if(b)b.textContent="Listen"}
+function speak(items){
+  hush();if(!canSpeak||S.mute||!items.length)return;
+  const me=run,want=/^en/i.test(navigator.language)?navigator.language:"en-US";
+  const vs=speechSynthesis.getVoices(),voice=vs.find(v=>v.lang.replace("_","-")===want)||vs.find(v=>/^en/i.test(v.lang));
+  $("#listen").textContent="Stop";
+  /* one utterance per comment: long ones get cut off in some browsers */
+  keep=items.map(([text,node],i)=>{
+    const u=new SpeechSynthesisUtterance(text);u.lang=want;if(voice)u.voice=voice;u.rate=.95;
+    u.onstart=()=>{if(me!==run)return;document.querySelectorAll(".say").forEach(x=>x.classList.remove("say"));node.classList.add("say")};
+    u.onend=()=>{if(me===run&&i===items.length-1)hush()};
+    u.onerror=()=>{if(me===run)hush()};
+    return u});
+  setTimeout(()=>{if(me===run)keep.forEach(u=>speechSynthesis.speak(u))},450);
+}
+addEventListener("pagehide",hush);
+
+let current=null;
+function openReport(id,aloud){
+  hush();current=id;
+  const L=LEVELS.find(l=>l.id===id),v=levelScore(id),b=band(v),q=idx(x=>x[0]===id),box=$("#report"),items=[];
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.id===id));
+  box.textContent="";box.className="report cut "+b.k;
+  const add=(tag,text,say,cls)=>{const n=el(tag,cls||"",text);items.push([say||text,n]);return n};
+  box.append(add("h3",L.name+": "+show(v)+". "+b.t,L.name+" score: "+Math.floor(v+1e-9)+" percent. "+b.t),add("p",COMMENTS[id][b.k]));
+  const list=(title,rows,k)=>{if(!rows.length)return;box.append(el("h4","",title));const u=el("ul");rows.forEach((i,n)=>u.append(add("li",QUESTIONS[i][k],(n?"":title+". ")+QUESTIONS[i][k])));box.append(u)};
+  list("What to fix",q.filter(i=>pts(i)<=1).sort((x,y)=>pts(x)-pts(y)).slice(0,4),4);
+  list("What's working",q.filter(i=>pts(i)===3).slice(0,3),5);
+  if(canSpeak){const l=el("button","ghost cut","Listen");l.id="listen";l.type="button";
+    l.onclick=()=>{if(l.textContent==="Stop")return hush();if(S.mute){S.mute=false;save();$("#snd").textContent="Sound on"}speak(items)};box.append(l)}
+  if(aloud){tone(tune[b.k]);speak(items)}
+}
+
+function picks(){return Object.keys(MODULES).map(k=>({k,v:raw(idx(q=>q[1]===k))})).sort((a,b)=>a.v-b.v).slice(0,2).map(o=>o.k)}
+function summary(){
+  return ["Stage 1 result: "+S.biz,"Name: "+S.name,"Overall: "+show(total())+" ("+band(total()).t+")",
+    ...LEVELS.map(l=>l.name+": "+show(levelScore(l.id))),
+    "Stage 2 modules suggested: "+picks().map(k=>MODULES[k].name).join(", "),"",
+    "Answers",...QUESTIONS.map((q,i)=>(i+1)+". "+q[2]+"\n   "+q[3][S.ans[i]][0])].join("\n");
+}
+
+function result(){
+  const v=total(),p=el("section","panel cut res"),box=el("div","verdict "+band(v).k);
+  const h=el("h2","",band(v).t);h.id="q";h.tabIndex=-1;
+  box.append(ring(v),h);p.append(box);
+  p.append(el("p","ask",canSpeak?"Tap a score to see and hear the comments.":"Tap a score to see the comments."));
+  const tabs=el("div","tabs");
+  LEVELS.forEach(l=>{const t=el("button","tab cut");t.type="button";t.dataset.id=l.id;t.append(ring(levelScore(l.id)),el("span","",l.name));t.onclick=()=>openReport(l.id,true);tabs.append(t)});
+  const rep=el("div","report");rep.id="report";p.append(tabs,rep);
+  p.append(el("h3","","Stage 2 is locked"),el("p","","Two modules match your lowest scores. Send your result to ask for access."));
+  const best=picks(),m=el("div","mods");
+  [...best,...Object.keys(MODULES).filter(k=>!best.includes(k))].forEach(k=>{const c=el("div","mod cut"+(best.includes(k)?" pick":""));c.append(el("b","d",MODULES[k].name),el("span","",MODULES[k].about),el("em","",best.includes(k)?"Best match for you":"Locked"));c.lastChild.insertAdjacentHTML("afterbegin",LOCK);m.append(c)});
+  p.append(m);
+  const a=el("div","acts"),note=el("p","note");note.setAttribute("role","status");
+  const link=(txt,href)=>{const x=el("a","go",txt);x.href=href;x.target="_blank";x.rel="noopener";a.append(x)};
+  const wa=CONFIG.whatsapp.replace(/\D/g,""),t=encodeURIComponent(summary());
+  if(wa)link("Send on WhatsApp","https://wa.me/"+wa+"?text="+t);
+  if(CONFIG.email)link("Send by email","mailto:"+CONFIG.email+"?subject="+encodeURIComponent("Stage 1 result: "+S.biz)+"&body="+t);
+  const c=el("button",a.children.length?"ghost cut":"go","Copy my result");c.type="button";
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(summary());note.textContent="Copied. Paste it into a message to "+CONFIG.brand+"."}catch(e){const ta=el("textarea");ta.value=summary();ta.rows=8;ta.style.width="100%";note.textContent="Select and copy this text:";note.append(ta);ta.select()}};
+  a.append(c);p.append(a,note);
+  note.textContent="Your answers stay on this device until you send them.";
+  $("#app").append(p);
+  openReport(current||LEVELS[0].id,false);
+}
+
+$("#brand").textContent=CONFIG.brand;
+$("#snd").onclick=()=>{S.mute=!S.mute;save();if(S.mute)hush();$("#snd").textContent=S.mute?"Sound off":"Sound on";tone([523])};
+$("#again").onclick=()=>{if(busy||!confirm("Clear all answers and start over?"))return;hush();current=null;S=Object.assign(blank(),{mute:S.mute});save();render();scrollTo(0,0)};
+addEventListener("keydown",e=>{if(S.at<0||S.done||busy||e.ctrlKey||e.metaKey||e.altKey)return;const k="abcd".indexOf(e.key.toLowerCase());const n=k>=0&&e.key.length===1?k:"1234".indexOf(e.key);if(n>=0&&e.key.length===1)pick(n)});
+render();
+</script>
+</body>
+</html>
