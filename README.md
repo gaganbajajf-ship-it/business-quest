@@ -1,4 +1,4 @@
-# Build Your Business Tower
+# FloorUp: Build Your Business Tower
 
 A Stage 1 business check-up played as a game. 25 questions, one at a time, across Revenue (9), Growth (8) and Recovery (8). Every answer adds a floor to a tower. One file, no build step.
 
